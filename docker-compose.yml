@@ -2,8 +2,6 @@ services:
   app:
     build:
       context: .
-      args:
-        NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION from package.json engines.node}
     image: ghcr.io/moritzloewenstein/ip-geo:latest
     volumes:
       - ./data:/app/data
