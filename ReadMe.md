@@ -10,10 +10,9 @@ Enter your MaxMind account id and license key in the secrets files (remove `.exa
 
 Node and pnpm versions are defined in `package.json` under `engines`. Install dependencies with `pnpm install --frozen-lockfile` and run tests with `pnpm test`; tests use the public MaxMind fixtures in `tests/fixtures`, not your production databases.
 
-For Docker Compose, export the build version before building or starting:
+Docker Compose uses the Node base image pinned in `Dockerfile`. Keep its version in sync with `package.json`:
 
 ```sh
-export NODE_VERSION=$(node -p 'require("./package.json").engines.node')
 docker compose up --build
 ```
 

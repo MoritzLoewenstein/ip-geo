@@ -1,5 +1,4 @@
-ARG NODE_VERSION
-FROM node:${NODE_VERSION}-alpine
+FROM node:26.14.0-alpine
 
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
