@@ -8,22 +8,27 @@ on:
 
 jobs:
   pull_request:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - name: Setup Biome
-        uses: biomejs/setup-biome@v2
-
-      - name: Run Biome
-        run: biome ci .
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '24'
+          node-version-file: package.json
+
+      - name: Read pnpm version
+        id: pnpm
+        run: echo "version=$(jq -r '.engines.pnpm' package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ steps.pnpm.outputs.version }}
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Biome
+        run: pnpm exec biome ci .
 
       - name: Run Tests
-        run: node --run test
+        run: pnpm test

@@ -1,6 +1,8 @@
 node_modules
 .git
 .github
+.amp
+.agents
 biome.json
 Dockerfile
 docker-compose.yml

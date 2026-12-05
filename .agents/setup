@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+node_version=$(jq -r '.engines.node' package.json)
+pnpm_version=$(jq -r '.engines.pnpm' package.json)
+export PATH="$HOME/.local/bin:$PATH"
+mkdir -p "$HOME/.local/bin"
+if [[ $(node --version 2>/dev/null || true) != "v$node_version" ]]; then
+  case $(uname -m) in
+    x86_64) arch=x64 ;;
+    aarch64) arch=arm64 ;;
+    *) echo 'Unsupported Node architecture' >&2; exit 1 ;;
+  esac
+  base="https://nodejs.org/dist/v$node_version"
+  archive="node-v$node_version-linux-$arch.tar.xz"
+  cache="$HOME/.cache/orb-node/$node_version"
+  mkdir -p "$cache"
+  curl --compressed -fsSL "$base/$archive" -o "$cache/$archive"
+  curl --compressed -fsSL "$base/SHASUMS256.txt" -o "$cache/SHASUMS256.txt"
+  (cd "$cache" && grep " $archive$" SHASUMS256.txt | sha256sum -c -)
+  tar -xJf "$cache/$archive" -C "$HOME/.local" --strip-components=1
+fi
+if [[ $(pnpm --version 2>/dev/null || true) != "$pnpm_version" ]]; then
+  npm install --global --prefix "$HOME/.local" "pnpm@$pnpm_version"
+fi
+if ! grep -Fq '# Orb Node tools' "$HOME/.bash_profile" 2>/dev/null; then
+  printf '\n# Orb Node tools\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bash_profile"
+fi
+
+echo 'Installing pnpm dependencies'
+time pnpm install --frozen-lockfile
