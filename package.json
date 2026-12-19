@@ -20,7 +20,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
-		"@types/node": "^26.6.11"
+		"@types/node": "^26.6.12"
 	},
 	"dependencies": {
 		"ipaddr.js": "^2.5.0",
